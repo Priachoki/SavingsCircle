@@ -14,7 +14,7 @@
 | UC4| Member | View the groups I belong to |
 | UC5| Treasurer | Update or delete a group before it starts |
 | UC6| Treasurer | Add a member by email, or remove a member |
-| UC7| Treasurer | Create	 an invitation link; a user joins with it |
+| UC7| Treasurer | Create an invitation link; a user joins with it |
 | UC8| Treasurer | Set the payout order |
 | UC9| Treasurer | Start the group which creates the first round |
 | UC10| Member | See the current round: who has paid, who owes, whose turn it is |
@@ -32,6 +32,7 @@
 | UC3 | Logged in, valid name and amount > 0 | 201 Created; the creator is the Treasurer |
 | UC4 | No token sent | 401 Unauthorized |
 | UC5 | A member (not a Treasurer) tries to update | 403 Forbidden |
+| UC5 | The group has already started | 409 Conflict |
 | UC6 | The user is already in the group | 409 Conflict |
 | UC7 | The link is expired, revoked or used up | 410 Gone |
 | UC9 | The group has fewer than 2 members | 400 Bad Request |
@@ -44,12 +45,12 @@
 | UC13 | It was the last round | The group becomes Completed |
 
 ### Round states (State pattern)
-`Collecting` -> (everyone has paid) -> `ReadyForPayout` -> (Treasurer pays out) -> `PaidOut` -> (next round starts) -> `PayOut`
+`Collecting` -> (everyone has paid) -> `ReadyForPayout` -> (Treasurer pays out) -> `PaidOut`. Then the next round starts as `Collecting`
 
 ### Database design
 ```mermaid
 erDiagram
-	User ||--o{ MEMBERSHIP: "joins groups through"
+	USER ||--o{ MEMBERSHIP: "joins groups through"
 	GROUP ||--o{ MEMBERSHIP: "has members"
 	GROUP ||--o{ ROUND: "has"
 	MEMBERSHIP ||--o{ ROUND: "receives pot in"
@@ -59,24 +60,24 @@ erDiagram
 	USER ||--o{ INVITATION: "creates"
 
 	USER {
-		int id PK
+		int Id PK
 		string FullName
-		string email "unique"
+		string Email "unique"
 		string PhoneNumber
 		string PasswordHash
 		datetime CreatedAt
 	}
 	GROUP {
-		int id PK
+		int Id PK
 		string Name
 		decimal ContributionAmount
 		string Currency
-		string Frequency "We"
+		string Frequency "Weekly or Monthly"
 		date StartDate
 		string Status "Open, Active, Completed"
 	}
 	MEMBERSHIP {
-		int id PK
+		int Id PK
 		int UserId FK
 		int GroupId FK
 		string Role "Treasurer or Member"
@@ -84,7 +85,7 @@ erDiagram
 		datetime JoinedAt
 	}
 	ROUND {
-		int id PK
+		int Id PK
 		int GroupId FK
 		int RoundNumber
 		int RecipientMembershipId FK
@@ -93,14 +94,14 @@ erDiagram
 		datetime PaidOutAt
 	}
 	CONTRIBUTION {
-		int id PK
+		int Id PK
 		int RoundId FK
 		int MembershipId FK
 		decimal Amount
 		datetime PaidAt
 	}
 	INVITATION {
-		int ID PK
+		int Id PK
 		int GroupId FK
 		int CreatedByUserId FK
 		string Token "unique"
@@ -111,6 +112,43 @@ erDiagram
 	}
 ```
 Users and Groups are **many-to-many** through Memberships, which also stores the role and payout position. Rules kept by the database:
-- One member per user per group (unique UserId + GroupId)
+- One membership per user per group (unique UserId + GroupId)
 - One contribution per member per round (unique RoundId + MembershipId)
 - Round numbers are unique within a group.
+
+### Endpoints
+| Method | Route | Who | Use case |
+|---|---|---|---|
+| POST | `/api/auth/register` | Visitor | UC1 |
+| POST | `/api/auth/login` | Visitor | UC2 |
+| GET | `/api/groups` | Member | UC4 |
+| POST | `/api/groups` | Member | UC3 |
+| GET | `/api/groups/{id}` | Member of group | UC4 |
+| PUT | `/api/groups/{id}` | Treasurer | UC5 |
+| DELETE | `/api/groups/{id}` | Treasurer | UC5 |
+| POST | `/api/groups/{id}/members` | Treasurer | UC6 |
+| DELETE | `/api/groups/{id}/members/{membershipId}` | Treasurer | UC6 |
+| PUT | `/api/groups/{id}/payout-order` | Treasurer | UC8 |
+| POST | `/api/groups/{id}/start` | Treasurer | UC9 |
+| POST | `/api/groups/{id}/invitations` | Treasurer | UC7 |
+| GET | `/api/invitations/{token}` | Visitor | UC7 |
+| POST | `/api/invitations/{token}/accept` | Member | UC7 |
+| DELETE | `/api/invitations/{id}` | Treasurer | UC7 |
+| GET | `/api/groups/{id}/rounds` | Member of group | UC10 |
+| GET | `/api/groups/{id}/rounds/current` | Member of group | UC10 |
+| POST | `/api/rounds/{id}/contributions` | Treasurer | UC11 |
+| PUT | `/api/contributions/{id}` | Treasurer | UC12 |
+| DELETE | `/api/contributions/{id}` | Treasurer | UC12 |
+| POST | `/api/rounds/{id}/payout` | Treasurer | UC13 |
+| GET | `/api/groups/{id}/summary` | Member of group | UC14 |
+| GET | `/api/me/contributions` | Member | UC14 |
+
+### Architecture
+The API is split into layers, and each layer has one job:
+
+- **Controllers** – receive requests and send back responses
+- **Services** – the rules (e.g. a member can't pay twice in the same round)
+- **Repositories** – the only part that talks to the database
+- **Database** – SQL Server, set up with Entity Framework (Code-First)
+
+The API sends and receives **DTOs**, so the client never sees the database tables directly.
