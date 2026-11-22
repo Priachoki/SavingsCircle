@@ -99,9 +99,6 @@ namespace SavingsCircle.API.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("CreatedById")
-                        .HasColumnType("int");
-
                     b.Property<int>("CreatedByUserId")
                         .HasColumnType("int");
 
@@ -127,7 +124,7 @@ namespace SavingsCircle.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedById");
+                    b.HasIndex("CreatedByUserId");
 
                     b.HasIndex("GroupId");
 
@@ -154,8 +151,10 @@ namespace SavingsCircle.API.Migrations
                     b.Property<int?>("PayoutPosition")
                         .HasColumnType("int");
 
-                    b.Property<int>("Role")
-                        .HasColumnType("int");
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
@@ -164,7 +163,8 @@ namespace SavingsCircle.API.Migrations
 
                     b.HasIndex("GroupId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "GroupId")
+                        .IsUnique();
 
                     b.ToTable("Memberships");
                 });
@@ -291,8 +291,8 @@ namespace SavingsCircle.API.Migrations
                 {
                     b.HasOne("SavingsCircle.API.Entities.User", "CreatedBy")
                         .WithMany("CreatedInvitations")
-                        .HasForeignKey("CreatedById")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("SavingsCircle.API.Entities.SavingsGroup", "Group")

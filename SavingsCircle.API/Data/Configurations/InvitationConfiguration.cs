@@ -10,14 +10,20 @@ namespace SavingsCircle.API.Data.Configurations
         {
             builder.Property(i => i.Token).HasMaxLength(64).IsRequired();
 
-            // one group -> many invitations
+            // every link must be different
             builder.HasIndex(i => i.Token).IsUnique();
 
-            //one user -> many invitations
+            // one group -> many invitations
             builder.HasOne(i => i.Group)
-                .WithMany(g => g.Invitations)
-                .HasForeignKey(i => i.GroupId)
-                .OnDelete(DeleteBehavior.Cascade);
+                   .WithMany(g => g.Invitations)
+                   .HasForeignKey(i => i.GroupId)
+                   .OnDelete(DeleteBehavior.Cascade);
+
+            // one user -> many invitations created
+            builder.HasOne(i => i.CreatedBy)
+                   .WithMany(u => u.CreatedInvitations)
+                   .HasForeignKey(i => i.CreatedByUserId)
+                   .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
