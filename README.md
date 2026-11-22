@@ -42,3 +42,75 @@
 | UC13 | Someone still owes money this round | 409 Conflict and the list of who owes |
 | UC13 | Everyone has paid | 200 OK; the round becomes PaidOut and the next round starts |
 | UC13 | It was the last round | The group becomes Completed |
+
+### Round states (State pattern)
+`Collecting` -> (everyone has paid) -> `ReadyForPayout` -> (Treasurer pays out) -> `PaidOut` -> (next round starts) -> `PayOut`
+
+### Database design
+```mermaid
+erDiagram
+	User ||--o{ MEMBERSHIP: "joins groups through"
+	GROUP ||--o{ MEMBERSHIP: "has members"
+	GROUP ||--o{ ROUND: "has"
+	MEMBERSHIP ||--o{ ROUND: "receives pot in"
+	ROUND ||--o{ CONTRIBUTION: "collects"
+	MEMBERSHIP ||--o{ CONTRIBUTION: "pays"
+	GROUP ||--o{ INVITATION: "has"
+	USER ||--o{ INVITATION: "creates"
+
+	USER {
+		int id PK
+		string FullName
+		string email "unique"
+		string PhoneNumber
+		string PasswordHash
+		datetime CreatedAt
+	}
+	GROUP {
+		int id PK
+		string Name
+		decimal ContributionAmount
+		string Currency
+		string Frequency "We"
+		date StartDate
+		string Status "Open, Active, Completed"
+	}
+	MEMBERSHIP {
+		int id PK
+		int UserId FK
+		int GroupId FK
+		string Role "Treasurer or Member"
+		int PayOutPosition
+		datetime JoinedAt
+	}
+	ROUND {
+		int id PK
+		int GroupId FK
+		int RoundNumber
+		int RecipientMembershipId FK
+		date DueDate
+		string Status "Collecting, ReadyForPayout, PaidOut"
+		datetime PaidOutAt
+	}
+	CONTRIBUTION {
+		int id PK
+		int RoundId FK
+		int MembershipId FK
+		decimal Amount
+		datetime PaidAt
+	}
+	INVITATION {
+		int ID PK
+		int GroupId FK
+		int CreatedByUserId FK
+		string Token "unique"
+		datetime ExpiresAt
+		int MaxUses
+		int TimesUsed
+		bool IsRevoked
+	}
+```
+Users and Groups are **many-to-many** through Memberships, which also stores the role and payout position. Rules kept by the database:
+- One member per user per group (unique UserId + GroupId)
+- One contribution per member per round (unique RoundId + MembershipId)
+- Round numbers are unique within a group.
