@@ -25,7 +25,7 @@
 
 ### Acceptance criteria
 | Use case | Given / When | Then |
-|---|---|---|---|
+|---|---|---|
 | UC1 | The email is already registered | 409 Conflict |
 | UC2 | Correct email and password | 200 OK with a JWT token |
 | UC2 | Incorrect email or password | 401 Unauthorized |
