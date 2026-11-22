@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using SavingsCircle.API.Data;
 
 namespace SavingsCircle.API
 {
@@ -10,6 +12,9 @@ namespace SavingsCircle.API
             // Add services to the container.
 
             builder.Services.AddControllers();
+            // connect EF Core to SQL Server using the connection string in appsettings.json
+            builder.Services.AddDbContext<SavingsCircleDbContext>(options =>
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
