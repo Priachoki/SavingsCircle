@@ -20,6 +20,14 @@ namespace SavingsCircle.API
 
             var app = builder.Build();
 
+            // create or update the database and add sample data when the app starts
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<SavingsCircleDbContext>();
+                db.Database.Migrate();
+                DbSeeder.Seed(db);
+            }
+
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
