@@ -51,12 +51,12 @@
 ```mermaid
 erDiagram
 	USER ||--o{ MEMBERSHIP: "joins groups through"
-	GROUP ||--o{ MEMBERSHIP: "has members"
-	GROUP ||--o{ ROUND: "has"
+	SAVINGS_GROUP ||--o{ MEMBERSHIP: "has members"
+	SAVINGS_GROUP ||--o{ ROUND: "has"
 	MEMBERSHIP ||--o{ ROUND: "receives pot in"
 	ROUND ||--o{ CONTRIBUTION: "collects"
 	MEMBERSHIP ||--o{ CONTRIBUTION: "pays"
-	GROUP ||--o{ INVITATION: "has"
+	SAVINGS_GROUP ||--o{ INVITATION: "has"
 	USER ||--o{ INVITATION: "creates"
 
 	USER {
@@ -67,7 +67,7 @@ erDiagram
 		string PasswordHash
 		datetime CreatedAt
 	}
-	GROUP {
+	SAVINGS_GROUP {
 		int Id PK
 		string Name
 		decimal ContributionAmount
@@ -81,7 +81,7 @@ erDiagram
 		int UserId FK
 		int GroupId FK
 		string Role "Treasurer or Member"
-		int PayOutPosition
+		int PayoutPosition
 		datetime JoinedAt
 	}
 	ROUND {
@@ -90,7 +90,7 @@ erDiagram
 		int RoundNumber
 		int RecipientMembershipId FK
 		date DueDate
-		string Status "Collecting, ReadyForPayout, PaidOut"
+		string State "Collecting, ReadyForPayout, PaidOut"
 		datetime PaidOutAt
 	}
 	CONTRIBUTION {
