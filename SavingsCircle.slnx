@@ -1,3 +1,7 @@
 <Solution>
-  <Project Path="SavingsCircle.API/SavingsCircle.API.csproj" />
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="../../../../../../../../SD4Projects/SOA/CA2/SavingsCircle/SavingsCircle.API/SavingsCircle.API.csproj" />
+  <Project Path="../../../../../../../../SD4Projects/SOA/CA2/SavingsCircle/SavingsCircle.Tests/SavingsCircle.Tests.csproj" Id="a820c6b6-dce6-4de5-bd3e-67cf6ea424eb" />
 </Solution>
