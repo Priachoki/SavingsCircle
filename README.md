@@ -152,3 +152,18 @@ The API is split into layers, and each layer has one job:
 - **Database** – SQL Server, set up with Entity Framework (Code-First)
 
 The API sends and receives **DTOs**, so the client never sees the database tables directly.
+
+## Sample data
+When the API starts, it creates the database (if needed) and adds sample data:
+
+| Name | Email | Role |
+|---|---|---|
+| Amina Otieno | amina@example.com | Treasurer of *Family Savings* |
+| Wanjiru Kamau | wanjiru@example.com | Member |
+| Sean Murphy | sean@example.com | Member (also in *College Friends*) |
+| Aoife Byrne | aoife@example.com | Treasurer of *College Friends* |
+
+All sample users have the password **`Password123!`**
+
+- **Family Savings** (€50 monthly) is active and on round 3. Amina and Wanjiru have paid; Sean and Aoife still owe.
+- **College Friends** (€20 weekly) hasn't started yet.

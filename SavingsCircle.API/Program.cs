@@ -1,3 +1,7 @@
+using Microsoft.EntityFrameworkCore;
+using SavingsCircle.API.Data;
+using SavingsCircle.API.Repositories;
+using SavingsCircle.API.Repositories.Interfaces;
 
 namespace SavingsCircle.API
 {
@@ -10,10 +14,30 @@ namespace SavingsCircle.API
             // Add services to the container.
 
             builder.Services.AddControllers();
+            // connect EF Core to SQL Server using the connection string in appsettings.json
+            builder.Services.AddDbContext<SavingsCircleDbContext>(options =>
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+            // repositories: one per request, sharing the same DbContext
+            builder.Services.AddScoped<IUserRepository, UserRepository>();
+            builder.Services.AddScoped<ISavingsGroupRepository, SavingsGroupRepository>();
+            builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+            builder.Services.AddScoped<IRoundRepository, RoundRepository>();
+            builder.Services.AddScoped<IContributionRepository, ContributionRepository>();
+            builder.Services.AddScoped<IInvitationRepository, InvitationRepository>();
+
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
             var app = builder.Build();
+
+            // create or update the database and add sample data when the app starts
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<SavingsCircleDbContext>();
+                db.Database.Migrate();
+                DbSeeder.Seed(db);
+            }
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
