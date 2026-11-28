@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SavingsCircle.API.Data;
 using SavingsCircle.API.Repositories;
 using SavingsCircle.API.Repositories.Interfaces;
+using SavingsCircle.API.Middleware;
 
 namespace SavingsCircle.API
 {
@@ -26,10 +27,16 @@ namespace SavingsCircle.API
             builder.Services.AddScoped<IContributionRepository, ContributionRepository>();
             builder.Services.AddScoped<IInvitationRepository, InvitationRepository>();
 
+            //one place that turns exceptions into status codes and JSON errors
+            builder.Services.AddExceptionHandler<AppExceptionHandler>();
+            builder.Services.AddProblemDetails();
+
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
             var app = builder.Build();
+
+            app.UseExceptionHandler();
 
             // create or update the database and add sample data when the app starts
             using (var scope = app.Services.CreateScope())
