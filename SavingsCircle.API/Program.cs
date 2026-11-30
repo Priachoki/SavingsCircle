@@ -80,6 +80,7 @@ namespace SavingsCircle.API
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddScoped<IGroupAccessService, GroupAccessService>();
             builder.Services.AddScoped<IGroupService, GroupService>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
 
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
