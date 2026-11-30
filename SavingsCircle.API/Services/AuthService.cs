@@ -51,14 +51,14 @@ namespace SavingsCircle.API.Services
             //Same message for both wrong email and password
             if(user == null)
             {
-                throw new UnauthorizedAccessException("Incorrect email or password.");
+                throw new UnauthorizedException("Incorrect email or password.");
             }
 
             var result = _hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
 
             if (result == PasswordVerificationResult.Failed)
             {
-                throw new UnauthorizedAccessException("Incorrect email or password.");
+                throw new UnauthorizedException("Incorrect email or password.");
             }
 
             return _tokens.CreateToken(user);

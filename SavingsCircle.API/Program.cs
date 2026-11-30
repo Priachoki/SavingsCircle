@@ -3,6 +3,14 @@ using SavingsCircle.API.Data;
 using SavingsCircle.API.Repositories;
 using SavingsCircle.API.Repositories.Interfaces;
 using SavingsCircle.API.Middleware;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.IdentityModel.Tokens;
+using SavingsCircle.API.Entities;
+using SavingsCircle.API.Services;
+using SavingsCircle.API.Services.Interfaces;
+using SavingsCircle.API.Settings;
 
 namespace SavingsCircle.API
 {
@@ -31,6 +39,41 @@ namespace SavingsCircle.API
             builder.Services.AddExceptionHandler<AppExceptionHandler>();
             builder.Services.AddProblemDetails();
 
+            // JWT settings from appsettings.json and User Secrets (Options pattern)
+            builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
+            var jwtSettings = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()
+                ?? throw new InvalidOperationException("The Jwt settings are missing.");
+
+            if (jwtSettings.Key.Length < 32)
+            {
+                throw new InvalidOperationException("Jwt:Key must be set in User Secrets and be at least 32 characters.");
+            }
+
+            // check the token sent with each request
+            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    // keep the claim names exactly as they are in the token (e.g. "sub")
+                    options.MapInboundClaims = false;
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidIssuer = jwtSettings.Issuer,
+                        ValidateAudience = true,
+                        ValidAudience = jwtSettings.Audience,
+                        ValidateIssuerSigningKey = true,
+                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Key)),
+                        ValidateLifetime = true,
+                        ClockSkew = TimeSpan.FromMinutes(1)
+                    };
+                });
+            builder.Services.AddAuthorization();
+
+            // services
+            builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+            builder.Services.AddScoped<ITokenService, TokenService>();
+            builder.Services.AddScoped<IAuthService, AuthService>();
+
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
@@ -54,6 +97,7 @@ namespace SavingsCircle.API
 
             app.UseHttpsRedirection();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
 
