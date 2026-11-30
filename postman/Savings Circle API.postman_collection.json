@@ -263,7 +263,8 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
-              "pm.collectionVariables.set(\"groupId\", pm.response.json().id);"
+              "pm.collectionVariables.set(\"groupId\", pm.response.json().id);",
+              "pm.collectionVariables.set(\"treasurerMemberId\", pm.response.json().members[0].membershipId);"
             ]
           }
         }
@@ -542,6 +543,369 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "UC9 - Start too early",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "https://localhost:7004/api/groups/{{groupId}}/start",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "groups",
+            "{{groupId}}",
+            "start"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC6 - Add member",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"memberId\", pm.response.json().membershipId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"email\": \"wanjiru@example.com\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/groups/{{groupId}}/members",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "groups",
+            "{{groupId}}",
+            "members"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC6 - Already a member",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"email\": \"wanjiru@example.com\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/groups/{{groupId}}/members",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "groups",
+            "{{groupId}}",
+            "members"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC6 - Unknown email",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"email\": \"nobody@example.com\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/groups/{{groupId}}/members",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "groups",
+            "{{groupId}}",
+            "members"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC6 - Add second member",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"secondMemberId\", pm.response.json().membershipId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"email\": \"sean@example.com\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/groups/{{groupId}}/members",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "groups",
+            "{{groupId}}",
+            "members"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC6 - Remove member",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "https://localhost:7004/api/groups/{{groupId}}/members/{{secondMemberId}}",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "groups",
+            "{{groupId}}",
+            "members",
+            "{{secondMemberId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC8 - Set payout order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"membershipIds\": [{{memberId}}, {{treasurerMemberId}}] }\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/groups/{{groupId}}/payout-order",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "groups",
+            "{{groupId}}",
+            "payout-order"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC9 - Start group",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"email\": \"amina@example.com\", \"password\": \"wrong\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/groups/{{groupId}}/start",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "groups",
+            "{{groupId}}",
+            "start"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC6 - Add after start",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"email\": \"sean@example.com\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/groups/{{groupId}}/members",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "groups",
+            "{{groupId}}",
+            "members"
+          ]
+        }
+      },
+      "response": []
     }
   ],
   "auth": {
@@ -561,6 +925,18 @@
     },
     {
       "key": "groupId",
+      "value": ""
+    },
+    {
+      "key": "treasurerMemberId",
+      "value": ""
+    },
+    {
+      "key": "memberId",
+      "value": ""
+    },
+    {
+      "key": "secondMemberId",
       "value": ""
     }
   ]
