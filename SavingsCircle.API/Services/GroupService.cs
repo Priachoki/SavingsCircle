@@ -55,7 +55,7 @@ namespace SavingsCircle.API.Services
         public async Task<GroupDetailDto> UpdateGroupAsync(int groupId, GroupRequest request, int userId)
         {
             SavingsGroup group = await _access.GetGroupForTreasurerAsync(groupId, userId);
-            EnsureNotStarted(group);
+            GroupRules.EnsureOpen(group, "change it");
             CheckStartDate(request.StartDate!.Value);
 
             ApplyRequest(group, request);
@@ -68,7 +68,7 @@ namespace SavingsCircle.API.Services
         public async Task DeleteGroupAsync(int groupId, int userId)
         {
             SavingsGroup group = await _access.GetGroupForTreasurerAsync(groupId, userId);
-            EnsureNotStarted(group);
+            GroupRules.EnsureOpen(group, "delete it");
 
             _groups.Remove(group);
             await _groups.SaveChangesAsync();
@@ -89,15 +89,6 @@ namespace SavingsCircle.API.Services
             if (startDate < DateOnly.FromDateTime(DateTime.UtcNow))
             {
                 throw new BadRequestException("The start date can't be in the past.");
-            }
-        }
-
-        
-        private static void EnsureNotStarted(SavingsGroup group)
-        {
-            if (group.Status != GroupStatus.Open)
-            {
-                throw new ConflictException("This group has already started, so it can't be changed or deleted.");
             }
         }
     }

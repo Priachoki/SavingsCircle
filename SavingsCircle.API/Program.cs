@@ -21,7 +21,7 @@ namespace SavingsCircle.API
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
+           
 
             // enums go in and out as text, e.g. "Monthly" instead of 1
             builder.Services.AddControllers()
