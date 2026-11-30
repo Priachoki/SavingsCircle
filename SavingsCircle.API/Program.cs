@@ -11,6 +11,7 @@ using SavingsCircle.API.Entities;
 using SavingsCircle.API.Services;
 using SavingsCircle.API.Services.Interfaces;
 using SavingsCircle.API.Settings;
+using System.Text.Json.Serialization;
 
 namespace SavingsCircle.API
 {
@@ -20,9 +21,13 @@ namespace SavingsCircle.API
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
+           
 
-            builder.Services.AddControllers();
+            // enums go in and out as text, e.g. "Monthly" instead of 1
+            builder.Services.AddControllers()
+                .AddJsonOptions(options =>
+                    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
             // connect EF Core to SQL Server using the connection string in appsettings.json
             builder.Services.AddDbContext<SavingsCircleDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -73,6 +78,9 @@ namespace SavingsCircle.API
             builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
             builder.Services.AddScoped<ITokenService, TokenService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddScoped<IGroupAccessService, GroupAccessService>();
+            builder.Services.AddScoped<IGroupService, GroupService>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
 
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
