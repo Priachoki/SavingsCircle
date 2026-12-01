@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "7e1de02e-1c2a-4153-acb9-bacfc14a7a8d",
     "name": "Savings Circle API",
-    "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
+    "description": "Tests for the Savings Circle API.  \nSend \"UC2 - Log in\" first to get a token.  \nAll sample users have the password Password123!  \nEach request is named after a use case in the README (e.g. UC3 = create a group).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60471966",
     "_collection_link": "https://go.postman.co/collection/60471966-7e1de02e-1c2a-4153-acb9-bacfc14a7a8d?source=collection_link"
@@ -578,6 +578,48 @@
       "response": []
     },
     {
+      "name": "UC3 - Create group for members",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"groupId\", pm.response.json().id);",
+              "pm.collectionVariables.set(\"treasurerMemberId\", pm.response.json().members[0].membershipId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"name\": \"Test Group\", \"contributionAmount\": 25, \"currency\": \"EUR\", \"frequency\": \"Monthly\", \"startDate\": \"2027-01-01\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/groups",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "groups"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "UC6 - Add member",
       "event": [
         {
@@ -841,7 +883,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{ \"email\": \"amina@example.com\", \"password\": \"wrong\" }",
+          "raw": "",
           "options": {
             "raw": {
               "language": "json"
@@ -902,6 +944,122 @@
             "groups",
             "{{groupId}}",
             "members"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC10 - All rounds",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/groups/1/rounds",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "groups",
+            "1",
+            "rounds"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC10 - Current round",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "",
+              "pm.test(\"Sean and Aoife still owe\", () => {",
+              "    const owing = pm.response.json().members.filter(m => !m.hasPaid).map(m => m.fullName);",
+              "    pm.expect(owing).to.include(\"Sean Murphy\");",
+              "    pm.expect(owing).to.include(\"Aoife Byrne\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://localhost:7004/api/groups/1/rounds/current",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "groups",
+            "1",
+            "rounds",
+            "current"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC10 - Not a member",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://localhost:7004/api/groups/2/rounds/current",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "groups",
+            "2",
+            "rounds",
+            "current"
           ]
         }
       },

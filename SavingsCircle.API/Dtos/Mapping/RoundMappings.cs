@@ -37,5 +37,13 @@ namespace SavingsCircle.API.Mapping
                 group.ContributionAmount * group.Memberships.Count,
                 members.Count(m => m.HasPaid), members.Count, members);
         }
+
+        // one payment, with the member's name and the round's current state
+        public static ContributionDto ToContributionDto(this Contribution contribution)
+        {
+            return new ContributionDto(contribution.Id, contribution.RoundId, contribution.Round.RoundNumber,
+                contribution.MembershipId, contribution.Membership.User.FullName,
+                contribution.Amount, contribution.PaidAt, contribution.Round.State);
+        }
     }
 }
