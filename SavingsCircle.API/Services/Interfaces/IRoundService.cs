@@ -1,0 +1,10 @@
+﻿using SavingsCircle.API.Dtos.Rounds;
+
+namespace SavingsCircle.API.Services.Interfaces
+{
+    public interface IRoundService
+    {
+        Task<List<RoundDto>> GetRoundsAsync(int groupId, int userId);
+        Task<RoundStatusDto> GetCurrentRoundAsync(int groupId, int userId);
+    }
+}
