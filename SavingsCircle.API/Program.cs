@@ -28,9 +28,12 @@ namespace SavingsCircle.API
                 .AddJsonOptions(options =>
                     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-            // connect EF Core to SQL Server using the connection string in appsettings.json
+            
+            // connect EF Core to SQL Server; retry if the database is waking up (Azure SQL free tier pauses)
             builder.Services.AddDbContext<SavingsCircleDbContext>(options =>
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+                options.UseSqlServer(
+                    builder.Configuration.GetConnectionString("DefaultConnection"),
+                    sql => sql.EnableRetryOnFailure()));
 
             // repositories: one per request, sharing the same DbContext
             builder.Services.AddScoped<IUserRepository, UserRepository>();
