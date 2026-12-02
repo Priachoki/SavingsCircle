@@ -545,39 +545,6 @@
       "response": []
     },
     {
-      "name": "UC9 - Start too early",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [],
-        "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/start",
-          "protocol": "https",
-          "host": [
-            "localhost"
-          ],
-          "port": "7004",
-          "path": [
-            "api",
-            "groups",
-            "{{groupId}}",
-            "start"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
       "name": "UC3 - Create group for members",
       "event": [
         {
@@ -614,6 +581,39 @@
           "path": [
             "api",
             "groups"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC9 - Start too early",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "https://localhost:7004/api/groups/{{groupId}}/start",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "groups",
+            "{{groupId}}",
+            "start"
           ]
         }
       },
@@ -1064,6 +1064,345 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "UC10 - Current round (new group)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"roundId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/groups/{{groupId}}/rounds/current",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "groups",
+            "{{groupId}}",
+            "rounds",
+            "current"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC11 - Record payment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"contributionId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"membershipId\": {{memberId}}, \"amount\": 25 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "rounds",
+            "{{roundId}}",
+            "contributions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC11 - Already paid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"membershipId\": {{memberId}}, \"amount\": 25 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "rounds",
+            "{{roundId}}",
+            "contributions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC11 - Wrong amount",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"membershipId\": {{treasurerMemberId}}, \"amount\": 10 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "rounds",
+            "{{roundId}}",
+            "contributions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC12 - Correct payment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"membershipId\": {{memberId}}, \"paidAt\": \"2026-11-30T10:00:00\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/contributions/{{contributionId}}",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "contributions",
+            "{{contributionId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC12 - Delete payment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/contributions/{{contributionId}}",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "contributions",
+            "{{contributionId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC11 - Record payment again",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"contributionId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"membershipId\": {{memberId}}, \"amount\": 25 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "rounds",
+            "{{roundId}}",
+            "contributions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC11 - Record last payment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Round is ready for payout\", () => pm.expect(pm.response.json().roundState).to.eql(\"ReadyForPayout\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"membershipId\": {{treasurerMemberId}}, \"amount\": 25 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "rounds",
+            "{{roundId}}",
+            "contributions"
+          ]
+        }
+      },
+      "response": []
     }
   ],
   "auth": {
@@ -1095,6 +1434,14 @@
     },
     {
       "key": "secondMemberId",
+      "value": ""
+    },
+    {
+      "key": "roundId",
+      "value": ""
+    },
+    {
+      "key": "contributionId",
       "value": ""
     }
   ]

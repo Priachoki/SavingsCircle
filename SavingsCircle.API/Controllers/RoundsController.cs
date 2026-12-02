@@ -32,5 +32,12 @@ namespace SavingsCircle.API.Controllers
         {
             return Ok(await _roundService.GetCurrentRoundAsync(groupId, User.GetUserId()));
         }
+        // POST api/rounds/3/payout (UC13)
+        // "~/" starts the route from the root instead of the controller's groups/{groupId}/rounds
+        [HttpPost("~/api/rounds/{roundId:int}/payout")]
+        public async Task<ActionResult<PayoutResultDto>> PayOut(int roundId)
+        {
+            return Ok(await _roundService.PayOutAsync(roundId, User.GetUserId()));
+        }
     }
 }
