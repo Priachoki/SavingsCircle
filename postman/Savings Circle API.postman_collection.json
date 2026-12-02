@@ -35,12 +35,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/auth/login",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/auth/login",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "auth",
@@ -76,12 +74,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/auth/login",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/auth/login",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "auth",
@@ -117,12 +113,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/auth/register",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/auth/register",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "auth",
@@ -158,12 +152,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/auth/register",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/auth/register",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "auth",
@@ -199,12 +191,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/auth/register",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/auth/register",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "auth",
@@ -240,12 +230,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups"
@@ -282,12 +270,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups"
@@ -322,12 +308,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -363,12 +347,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -404,12 +386,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/1",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/1",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -445,12 +425,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/2",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/2",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -489,12 +467,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups"
@@ -529,12 +505,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -572,12 +546,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups"
@@ -603,12 +575,10 @@
         "method": "POST",
         "header": [],
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/start",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/start",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -646,12 +616,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/members",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/members",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -688,12 +656,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/members",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/members",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -730,12 +696,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/members",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/members",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -773,12 +737,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/members",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/members",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -806,12 +768,10 @@
         "method": "DELETE",
         "header": [],
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/members/{{secondMemberId}}",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/members/{{secondMemberId}}",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -849,12 +809,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/payout-order",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/payout-order",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -891,12 +849,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/start",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/start",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -933,12 +889,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/members",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/members",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -975,12 +929,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/1/rounds",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/1/rounds",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -1014,12 +966,10 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "https://localhost:7004/api/groups/1/rounds/current",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/1/rounds/current",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -1048,12 +998,10 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "https://localhost:7004/api/groups/2/rounds/current",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/2/rounds/current",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -1092,12 +1040,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/rounds/current",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/rounds/current",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -1136,12 +1082,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1178,12 +1122,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1220,12 +1162,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1262,12 +1202,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/contributions/{{contributionId}}",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/contributions/{{contributionId}}",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "contributions",
@@ -1303,12 +1241,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/contributions/{{contributionId}}",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/contributions/{{contributionId}}",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "contributions",
@@ -1345,12 +1281,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1388,12 +1322,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1434,12 +1366,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/payout",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/payout",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1476,12 +1406,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{paidRoundId}}/payout",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{paidRoundId}}/payout",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1518,12 +1446,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{paidRoundId}}/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{paidRoundId}}/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1560,12 +1486,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1602,12 +1526,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1645,12 +1567,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/payout",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/payout",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1690,12 +1610,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/1/summary",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/1/summary",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -1732,12 +1650,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/2/summary",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/2/summary",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -1774,12 +1690,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/me/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/me/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "me",
