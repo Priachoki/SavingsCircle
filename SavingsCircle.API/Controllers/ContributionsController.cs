@@ -41,5 +41,11 @@ namespace SavingsCircle.API.Controllers
             await _contributionService.DeleteAsync(id, User.GetUserId());
             return NoContent();
         }
+        // GET api/me/contributions (UC14)
+        [HttpGet("me/contributions")]
+        public async Task<ActionResult<List<MyContributionDto>>> GetMine()
+        {
+            return Ok(await _contributionService.GetMyContributionsAsync(User.GetUserId()));
+        }
     }
 }

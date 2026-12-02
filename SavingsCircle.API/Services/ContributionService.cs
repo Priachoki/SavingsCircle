@@ -119,5 +119,15 @@ namespace SavingsCircle.API.Services
             return group.Memberships.FirstOrDefault(m => m.Id == membershipId)
                 ?? throw new BadRequestException($"Member {membershipId} is not in this group.");
         }
+        // UC14: every payment I have made, in every group, newest first
+        public async Task<List<MyContributionDto>> GetMyContributionsAsync(int userId)
+        {
+            List<Contribution> payments = await _contributions.GetByUserAsync(userId);
+
+            return payments
+                .Select(c => new MyContributionDto(c.Id, c.Round.GroupId, c.Round.Group.Name,
+                    c.Round.RoundNumber, c.Amount, c.Round.Group.Currency, c.PaidAt))
+                .ToList();
+        }
     }
 }

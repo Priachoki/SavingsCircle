@@ -39,5 +39,11 @@ namespace SavingsCircle.API.Controllers
         {
             return Ok(await _roundService.PayOutAsync(roundId, User.GetUserId()));
         }
+        // GET api/groups/1/summary (UC14)
+        [HttpGet("~/api/groups/{groupId:int}/summary")]
+        public async Task<ActionResult<GroupReportDto>> GetSummary(int groupId)
+        {
+            return Ok(await _roundService.GetSummaryAsync(groupId, User.GetUserId()));
+        }
     }
 }

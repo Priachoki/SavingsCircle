@@ -101,5 +101,34 @@ namespace SavingsCircle.API.Services
                 ? group.StartDate.AddDays(7 * (roundNumber - 1))
                 : group.StartDate.AddMonths(roundNumber - 1);
         }
+        // UC14: totals for the whole group and for each member
+        public async Task<GroupReportDto> GetSummaryAsync(int groupId, int userId)
+        {
+            SavingsGroup group = await _access.GetGroupForMemberAsync(groupId, userId);
+            List<Round> rounds = await _rounds.GetByGroupAsync(groupId);
+
+            List<Contribution> allPayments = rounds.SelectMany(r => r.Contributions).ToList();
+            List<Round> paidOutRounds = rounds.Where(r => r.State == RoundState.PaidOut).ToList();
+            Round? currentRound = rounds.FirstOrDefault(r => r.State != RoundState.PaidOut);
+
+            List<MemberReportDto> members = group.Memberships
+                .OrderBy(m => m.PayoutPosition ?? int.MaxValue)
+                .Select(m => new MemberReportDto(
+                    m.Id,
+                    m.User.FullName,
+                    m.PayoutPosition,
+                    allPayments.Where(c => c.MembershipId == m.Id).Sum(c => c.Amount),
+                    paidOutRounds.Any(r => r.RecipientMembershipId == m.Id)))
+                .ToList();
+
+            return new GroupReportDto(group.Id, group.Name, group.Status,
+                group.ContributionAmount, group.Currency, group.Memberships.Count,
+                paidOutRounds.Count,
+                allPayments.Sum(c => c.Amount),
+                paidOutRounds.SelectMany(r => r.Contributions).Sum(c => c.Amount),
+                currentRound?.RoundNumber,
+                currentRound?.RecipientMembership.User.FullName,
+                members);
+        }
     }
 }
