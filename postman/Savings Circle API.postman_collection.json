@@ -1403,6 +1403,263 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "UC13 - Pay out",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"Next round started\", () => pm.expect(result.nextRoundNumber).to.eql(2));",
+              "pm.collectionVariables.set(\"paidRoundId\", result.roundId);",
+              "pm.collectionVariables.set(\"roundId\", result.nextRoundId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/rounds/{{roundId}}/payout",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "rounds",
+            "{{roundId}}",
+            "payout"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC13 - Pay out again",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/rounds/{{paidRoundId}}/payout",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "rounds",
+            "{{paidRoundId}}",
+            "payout"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC11 - Pay into paid round",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"membershipId\": {{memberId}}, \"amount\": 25 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/rounds/{{paidRoundId}}/contributions",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "rounds",
+            "{{paidRoundId}}",
+            "contributions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC11 - Round 2 first payment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"membershipId\": {{memberId}}, \"amount\": 25 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "rounds",
+            "{{roundId}}",
+            "contributions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC11 - Round 2 last payment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"membershipId\": {{treasurerMemberId}}, \"amount\": 25 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "rounds",
+            "{{roundId}}",
+            "contributions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC13 - Final payout",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Group is completed\", () => pm.expect(pm.response.json().groupStatus).to.eql(\"Completed\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/rounds/{{roundId}}/payout",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "rounds",
+            "{{roundId}}",
+            "payout"
+          ]
+        }
+      },
+      "response": []
     }
   ],
   "auth": {
@@ -1442,6 +1699,10 @@
     },
     {
       "key": "contributionId",
+      "value": ""
+    },
+    {
+      "key": "paidRoundId",
       "value": ""
     }
   ]
