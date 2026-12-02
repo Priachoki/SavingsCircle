@@ -108,6 +108,10 @@ namespace SavingsCircle.API.Migrations
                     b.Property<int>("GroupId")
                         .HasColumnType("int");
 
+                    b.Property<string>("InvitedEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
                     b.Property<bool>("IsRevoked")
                         .HasColumnType("bit");
 
@@ -127,6 +131,8 @@ namespace SavingsCircle.API.Migrations
                     b.HasIndex("CreatedByUserId");
 
                     b.HasIndex("GroupId");
+
+                    b.HasIndex("InvitedEmail");
 
                     b.HasIndex("Token")
                         .IsUnique();

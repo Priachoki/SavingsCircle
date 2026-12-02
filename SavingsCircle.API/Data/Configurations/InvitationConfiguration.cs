@@ -24,6 +24,11 @@ namespace SavingsCircle.API.Data.Configurations
                    .WithMany(u => u.CreatedInvitations)
                    .HasForeignKey(i => i.CreatedByUserId)
                    .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Property(i => i.InvitedEmail).HasMaxLength(256);
+
+            // Speeds up "show me my invites"
+            builder.HasIndex(i => i.InvitedEmail);
         }
     }
 }

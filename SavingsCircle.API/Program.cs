@@ -44,6 +44,7 @@ namespace SavingsCircle.API
             builder.Services.AddScoped<IRoundRepository, RoundRepository>();
             builder.Services.AddScoped<IContributionRepository, ContributionRepository>();
             builder.Services.AddScoped<IInvitationRepository, InvitationRepository>();
+            builder.Services.AddScoped<InvitationService>();
 
             //one place that turns exceptions into status codes and JSON errors
             builder.Services.AddExceptionHandler<AppExceptionHandler>();

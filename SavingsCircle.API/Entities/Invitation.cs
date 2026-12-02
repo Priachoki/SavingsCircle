@@ -14,6 +14,8 @@
 
         public int? MaxUses { get; set; }
         public int TimesUsed { get; set; } 
-        public bool IsRevoked { get; set; } 
+        public bool IsRevoked { get; set; }
+        // Personal invite: only this person can use it. Null = shared link anyone can use.
+        public string? InvitedEmail { get; set; }
     }
 }
