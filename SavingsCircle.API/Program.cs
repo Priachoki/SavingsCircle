@@ -36,6 +36,8 @@ namespace SavingsCircle.API
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<ISavingsGroupRepository, SavingsGroupRepository>();
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+            builder.Services.AddScoped<IRoundService, RoundService>();
+            builder.Services.AddScoped<IContributionService, ContributionService>();
             builder.Services.AddScoped<IRoundRepository, RoundRepository>();
             builder.Services.AddScoped<IContributionRepository, ContributionRepository>();
             builder.Services.AddScoped<IInvitationRepository, InvitationRepository>();
