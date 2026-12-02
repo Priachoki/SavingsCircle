@@ -1660,6 +1660,134 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "UC14 - Group summary",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "const report = pm.response.json();",
+              "pm.test(\"2 rounds completed\", () => pm.expect(report.roundsCompleted).to.eql(2));",
+              "pm.test(\"Sean's turn now\", () => pm.expect(report.currentRecipientName).to.eql(\"Sean Murphy\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/groups/1/summary",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "groups",
+            "1",
+            "summary"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC14 - Summary not a member",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/groups/2/summary",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "groups",
+            "2",
+            "summary"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UC14 - My payments",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7004/api/me/contributions",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7004",
+          "path": [
+            "api",
+            "me",
+            "contributions"
+          ]
+        }
+      },
+      "response": []
     }
   ],
   "auth": {
