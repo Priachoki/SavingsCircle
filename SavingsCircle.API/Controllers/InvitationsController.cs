@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using SavingsCircle.API.DTOs.Invitations;
 using SavingsCircle.API.Extensions;
 using SavingsCircle.API.Services;
+using SavingsCircle.API.Services.Interfaces;
 
 namespace SavingsCircle.API.Controllers;
 
@@ -11,9 +12,9 @@ namespace SavingsCircle.API.Controllers;
 [Route("api")]
 public class InvitationsController : ControllerBase
 {
-    private readonly InvitationService _invitations;
+    private readonly IInvitationService _invitations;
 
-    public InvitationsController(InvitationService invitations)
+    public InvitationsController(IInvitationService invitations)
     {
         _invitations = invitations;
     }

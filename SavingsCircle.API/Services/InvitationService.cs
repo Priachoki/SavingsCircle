@@ -6,26 +6,27 @@ using SavingsCircle.API.Repositories;
 using SavingsCircle.API.Repositories.Interfaces;
 using System.Buffers.Text;
 using System.Security.Cryptography;
+using SavingsCircle.API.Services.Interfaces;
 
 namespace SavingsCircle.API.Services;
 
 // Invitations: the treasurer makes either a shared link (anyone with it can join)
 // or a personal invite (only the invited person can join, once).
 // Idea suggested by my lecturer instead of only adding members by email.
-public class InvitationService
+public class InvitationService : IInvitationService
 {
     private readonly IInvitationRepository _invitations;
     private readonly ISavingsGroupRepository _groups;
     private readonly IMembershipRepository _memberships;
     private readonly IUserRepository _users;
-    private readonly GroupAccessService _access;
+    private readonly IGroupAccessService _access;
 
     public InvitationService(
         IInvitationRepository invitations,
         ISavingsGroupRepository groups,
         IMembershipRepository memberships,
         IUserRepository users,
-        GroupAccessService access)
+        IGroupAccessService access)
     {
         _invitations = invitations;
         _groups = groups;
