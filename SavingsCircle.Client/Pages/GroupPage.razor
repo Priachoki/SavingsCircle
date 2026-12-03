@@ -1,0 +1,386 @@
+﻿@page "/groups/{GroupId:int}"
+@inject ApiClient Api
+@inject AuthState Auth
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>@(group?.Name ?? "Group") - Savings Circle</PageTitle>
+
+<p><a href="groups">&larr; My groups</a></p>
+
+@if (!Auth.IsLoggedIn)
+{
+    <p>Please <a href="">log in</a> first.</p>
+}
+else if (group == null)
+{
+    @if (error != null) { <div class="alert alert-danger">@error</div> } else { <p>Loading...</p> }
+}
+else
+{
+    <h1>@group.Name</h1>
+    <p class="text-muted">
+        @Format.Money(group.ContributionAmount, group.Currency) @group.Frequency.ToLower() ·
+        @group.Members.Count members ·
+        <span class="badge @Format.Badge(group.Status)">@group.Status</span>
+        @if (IsTreasurer) { <span> · You're the treasurer</span> }
+    </p>
+
+    @if (message != null) { <div class="alert alert-success">@message</div> }
+    @if (error != null) { <div class="alert alert-danger">@error</div> }
+
+    @* ---------- Current round (UC10, UC11, UC13) ---------- *@
+    @if (round != null)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h4 class="card-title">Round @round.RoundNumber</h4>
+                <p>
+                    <strong>@round.RecipientName</strong> receives @Format.Money(Pot, group.Currency) ·
+                    due @round.DueDate.ToString("d MMM yyyy") ·
+                    <span class="badge @Format.Badge(round.State)">@round.State</span>
+                </p>
+
+                <table class="table align-middle">
+                    <thead><tr><th>Member</th><th>Payment</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var member in round.Members)
+                        {
+                            <tr>
+                                <td>@member.FullName</td>
+                                <td>@(member.HasPaid ? "✅ Paid" : $"Owes {Format.Money(group.ContributionAmount, group.Currency)}")</td>
+                                <td class="text-end">
+                                    @if (IsTreasurer && !member.HasPaid && round.State == "Collecting")
+                                    {
+                                        <button class="btn btn-sm btn-outline-primary" disabled="@busy"
+                                                @onclick="() => RecordPayment(member)">Record payment</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                @if (IsTreasurer)
+                {
+                    <button class="btn btn-success" disabled="@(busy || round.State != "ReadyForPayout")" @onclick="PayOut">
+                        Pay out @Format.Money(Pot, group.Currency) to @round.RecipientName
+                    </button>
+                    @if (round.State == "Collecting")
+                    {
+                        <p class="text-muted mt-2 mb-0">Payout unlocks when everyone has paid.</p>
+                    }
+                }
+            </div>
+        </div>
+    }
+    else if (group.Status == "Completed")
+    {
+        <div class="alert alert-info">All rounds are finished - everyone has had their turn.</div>
+    }
+    else if (group.Status == "Open")
+    {
+        <div class="alert alert-info">
+            This group hasn't started yet.
+            @(IsTreasurer ? "Add members or share an invite link, then start the group." : "The treasurer will start it once everyone has joined.")
+        </div>
+    }
+
+    @* ---------- Summary (UC14) ---------- *@
+    @if (summary != null)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h4 class="card-title">Summary</h4>
+                <p class="mb-1">
+                    Rounds completed: <strong>@summary.RoundsCompleted</strong>
+                    @if (summary.TotalRounds is int total) { <span> of @total</span> }
+                </p>
+                @if (!string.IsNullOrEmpty(summary.CurrentRecipientName))
+                {
+                    <p class="mb-1">Turn now: <strong>@summary.CurrentRecipientName</strong></p>
+                }
+                @if (summary.TotalPaidOut is decimal paidOut)
+                {
+                    <p class="mb-0">Paid out so far: <strong>@Format.Money(paidOut, group.Currency)</strong></p>
+                }
+            </div>
+        </div>
+    }
+
+    @* ---------- Members (UC6) and starting the group (UC9) ---------- *@
+    <div class="card mb-3">
+        <div class="card-body">
+            <h4 class="card-title">Members</h4>
+            <table class="table align-middle">
+                <thead><tr><th>Name</th><th>Role</th><th>Payout turn</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var member in group.Members)
+                    {
+                        <tr>
+                            <td>@member.FullName</td>
+                            <td>@member.Role</td>
+                            <td>@(member.PayoutPosition?.ToString() ?? "-")</td>
+                            <td class="text-end">
+                                @if (CanManage && member.Role != "Treasurer")
+                                {
+                                    <button class="btn btn-sm btn-outline-danger" disabled="@busy"
+                                            @onclick="() => RemoveMember(member)">Remove</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (CanManage)
+            {
+                <div class="input-group mb-3" style="max-width: 420px">
+                    <input type="email" class="form-control" placeholder="name@example.com" @bind="newMemberEmail" @bind:event="oninput" />
+                    <button class="btn btn-outline-primary" disabled="@(busy || string.IsNullOrWhiteSpace(newMemberEmail))" @onclick="AddMember">Add member</button>
+                </div>
+
+                <button class="btn btn-primary" disabled="@busy" @onclick="StartGroup">Start group</button>
+                <p class="text-muted small mt-2 mb-0">Needs at least 2 members. People get the pot in the order they joined.</p>
+            }
+        </div>
+    </div>
+
+    @* ---------- Invitations (UC15, UC16, UC17) ---------- *@
+    @if (CanManage)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h4 class="card-title">Invitations</h4>
+
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button class="btn btn-outline-primary" disabled="@busy" @onclick="CreateSharedLink">Create shared link</button>
+                    <div class="input-group" style="max-width: 420px">
+                        <input type="email" class="form-control" placeholder="Invite one person by email" @bind="inviteEmail" @bind:event="oninput" />
+                        <button class="btn btn-outline-primary" disabled="@(busy || string.IsNullOrWhiteSpace(inviteEmail))" @onclick="InviteByEmail">Send invite</button>
+                    </div>
+                </div>
+
+                @if (invitations is { Count: > 0 })
+                {
+                    <table class="table align-middle small">
+                        <thead><tr><th>Type</th><th>Link</th><th>Used</th><th>Status</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var invite in invitations)
+                            {
+                                <tr>
+                                    <td>@(invite.InvitedEmail ?? "Shared link")</td>
+                                    <td>
+                                        <code>join/@invite.Token</code>
+                                        <button class="btn btn-sm btn-link" @onclick="() => CopyLink(invite)">Copy</button>
+                                    </td>
+                                    <td>@invite.TimesUsed@(invite.MaxUses is int max ? $" / {max}" : "")</td>
+                                    <td>@InviteStatus(invite)</td>
+                                    <td class="text-end">
+                                        @if (invite.IsValid)
+                                        {
+                                            <button class="btn btn-sm btn-outline-danger" disabled="@busy" @onclick="() => Revoke(invite)">Revoke</button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">No invitations yet.</p>
+                }
+            </div>
+        </div>
+    }
+
+    @* ---------- Delete group (UC5) ---------- *@
+    @if (CanManage)
+    {
+        @if (!confirmDelete)
+        {
+            <button class="btn btn-outline-danger" @onclick="() => confirmDelete = true">Delete group</button>
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                Delete <strong>@group.Name</strong> for everyone?
+                <button class="btn btn-sm btn-danger ms-2" disabled="@busy" @onclick="DeleteGroup">Yes, delete</button>
+                <button class="btn btn-sm btn-link" @onclick="() => confirmDelete = false">Cancel</button>
+            </div>
+        }
+    }
+}
+
+@code {
+    [Parameter] public int GroupId { get; set; }
+
+    private GroupDetail? group;
+    private RoundStatus? round;
+    private GroupReport? summary;
+    private List<Invitation>? invitations;
+
+    private string? message;
+    private string? error;
+    private bool busy;
+    private bool confirmDelete;
+    private string newMemberEmail = "";
+    private string inviteEmail = "";
+
+    // The pot is everyone's contribution added together
+    private decimal Pot => group!.ContributionAmount * round!.Members.Count;
+
+    // Treasurer-only buttons are hidden for normal members (the API checks again anyway)
+    private bool IsTreasurer
+    {
+        get
+        {
+            var treasurer = group?.Members.FirstOrDefault(m => m.Role == "Treasurer");
+            if (treasurer == null) return false;
+            if (treasurer.UserId != 0) return treasurer.UserId == Auth.UserId;
+            if (!string.IsNullOrEmpty(treasurer.Email))
+                return string.Equals(treasurer.Email, Auth.Email, StringComparison.OrdinalIgnoreCase);
+            return true; // can't tell from the data - show the buttons and let the API decide
+        }
+    }
+
+    // Members and invitations can only change before the group starts
+    private bool CanManage => IsTreasurer && group?.Status == "Open";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Auth.IsLoggedIn) await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            group = await Api.GetGroupAsync(GroupId);
+            round = group.Status == "Active" ? await Api.GetCurrentRoundAsync(GroupId) : null;
+            summary = group.Status != "Open" ? await TryGet(() => Api.GetSummaryAsync(GroupId)) : null;
+            invitations = CanManage ? await TryGet(() => Api.GetInvitationsAsync(GroupId)) : null;
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    // For extra sections - if one fails, the rest of the page still shows
+    private static async Task<T?> TryGet<T>(Func<Task<T>> call) where T : class
+    {
+        try { return await call(); }
+        catch (ApiException) { return null; }
+    }
+
+    // Runs a button action: shows its message, reloads the page, or shows the API's error
+    private async Task Run(Func<Task<string>> action)
+    {
+        busy = true;
+        message = error = null;
+        try
+        {
+            message = await action();
+            await Load();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private Task RecordPayment(PaymentStatus member) => Run(async () =>
+    {
+        await Api.RecordPaymentAsync(round!.Id, member.MembershipId, group!.ContributionAmount);
+        return $"Payment recorded for {member.FullName}.";
+    });
+
+    private Task PayOut() => Run(async () =>
+    {
+        var result = await Api.PayOutAsync(round!.Id);
+        var paid = $"{Format.Money(result.AmountPaidOut, group!.Currency)} paid out to {result.RecipientName}.";
+        return result.NextRoundNumber is int next
+            ? $"{paid} Round {next} has started - {result.NextRecipientName} is next."
+            : $"{paid} That was the last round - the group is complete!";
+    });
+
+    private Task AddMember() => Run(async () =>
+    {
+        var email = newMemberEmail.Trim();
+        await Api.AddMemberAsync(GroupId, email);
+        newMemberEmail = "";
+        return $"{email} was added to the group.";
+    });
+
+    private Task RemoveMember(GroupMember member) => Run(async () =>
+    {
+        await Api.RemoveMemberAsync(GroupId, member.MembershipId);
+        return $"{member.FullName} was removed from the group.";
+    });
+
+    private Task StartGroup() => Run(async () =>
+    {
+        await Api.StartGroupAsync(GroupId);
+        return "The group has started - round 1 is now collecting payments.";
+    });
+
+    private Task CreateSharedLink() => Run(async () =>
+    {
+        await Api.CreateInvitationAsync(GroupId, null);
+        return "Shared link created - copy it below and send it to the group.";
+    });
+
+    private Task InviteByEmail() => Run(async () =>
+    {
+        var email = inviteEmail.Trim();
+        await Api.CreateInvitationAsync(GroupId, email);
+        inviteEmail = "";
+        return $"Personal invite created for {email}. It will show in their 'Invites for you' list.";
+    });
+
+    private Task Revoke(Invitation invite) => Run(async () =>
+    {
+        await Api.RevokeInvitationAsync(invite.Id);
+        return "Invitation cancelled - the link no longer works.";
+    });
+
+    private async Task DeleteGroup()
+    {
+        busy = true;
+        error = null;
+        try
+        {
+            await Api.DeleteGroupAsync(GroupId);
+            Nav.NavigateTo("groups");
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+            confirmDelete = false;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    // Copies the full join link so it can be pasted into WhatsApp etc.
+    private async Task CopyLink(Invitation invite)
+    {
+        var link = $"{Nav.BaseUri}join/{invite.Token}";
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", link);
+        message = "Link copied: " + link;
+    }
+
+    private static string InviteStatus(Invitation invite) =>
+        invite.IsRevoked ? "Cancelled"
+        : invite.IsValid ? "Active"
+        : invite.ExpiresAt < DateTime.UtcNow ? "Expired"
+        : "Used up";
+}

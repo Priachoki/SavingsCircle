@@ -9,6 +9,983 @@
   },
   "item": [
     {
+      "name": "Invitations",
+      "item": [
+        {
+          "name": "INV - Log in as treasurer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"amina@example.com\", \"password\": \"Password123!\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "INV - Create group for invites",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);",
+                  "pm.collectionVariables.set(\"futureDate\", d.toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"inviteGroupId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"Invite Test Group\", \"contributionAmount\": 10, \"currency\": \"EUR\", \"frequency\": \"Monthly\", \"startDate\": \"{{futureDate}}\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/groups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UC15 - Create shared link",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Shared link has no email\", () => pm.expect(json.invitedEmail).to.be.null);",
+                  "pm.collectionVariables.set(\"sharedToken\", json.token);",
+                  "pm.collectionVariables.set(\"sharedInviteId\", json.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"expiresInDays\": 7, \"maxUses\": 5 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/groups/{{inviteGroupId}}/invitations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups",
+                "{{inviteGroupId}}",
+                "invitations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UC16 - List group invites",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has at least one invite\", () => pm.expect(pm.response.json().length).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/groups/{{inviteGroupId}}/invitations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups",
+                "{{inviteGroupId}}",
+                "invitations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UC18 - Preview link",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Shows the group name\", () => pm.expect(pm.response.json().groupName).to.eql(\"Invite Test Group\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/invitations/{{sharedToken}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "invitations",
+                "{{sharedToken}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UC18 - Preview wrong link",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/invitations/notarealtoken123",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "invitations",
+                "notarealtoken123"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "INV - Register joiner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"joinerToken\", pm.response.json().token);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"joinerEmail\", `joiner${Date.now()}@example.com`);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"fullName\": \"Joiner Test\", \"email\": \"{{joinerEmail}}\", \"password\": \"Password123!\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UC15 - Not treasurer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{joinerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"expiresInDays\": 7 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/groups/{{inviteGroupId}}/invitations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups",
+                "{{inviteGroupId}}",
+                "invitations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UC19 - Accept shared link",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Joined as Member\", () => pm.expect(pm.response.json().role).to.eql(\"Member\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{joinerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/invitations/{{sharedToken}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "invitations",
+                "{{sharedToken}}",
+                "accept"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UC19 - Accept again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{joinerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/invitations/{{sharedToken}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "invitations",
+                "{{sharedToken}}",
+                "accept"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "INV - Log in as treasurer again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"amina@example.com\", \"password\": \"Password123!\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UC15 - Create personal invite",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Personal invite is single use\", () => pm.expect(json.maxUses).to.eql(1));",
+                  "pm.collectionVariables.set(\"personalToken\", json.token);",
+                  "pm.collectionVariables.set(\"inviteeEmail\", json.invitedEmail); "
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"inviteeEmail\", `invitee${Date.now()}@example.com`);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{inviteeEmail}}\", \"expiresInDays\": 7 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/groups/{{inviteGroupId}}/invitations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups",
+                "{{inviteGroupId}}",
+                "invitations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UC15 - Invite existing member",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{joinerEmail}}\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/groups/{{inviteGroupId}}/invitations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups",
+                "{{inviteGroupId}}",
+                "invitations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UC17 - Revoke shared link",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/invitations/{{sharedInviteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "invitations",
+                "{{sharedInviteId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UC19 - Someone else's invite",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"strangerEmail\", `stranger${Date.now()}@example.com`);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{strangerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/invitations/{{personalToken}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "invitations",
+                "{{personalToken}}",
+                "accept"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "INV - Register stranger",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"strangerToken\", pm.response.json().token);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"strangerEmail\", `stranger${Date.now()}@example.com`);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"fullName\": \"Stranger Test\", \"email\": \"{{strangerEmail}}\", \"password\": \"Password123!\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UC19 - Revoked link",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 410\", () => pm.response.to.have.status(410));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{strangerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/invitations/{{sharedToken}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "invitations",
+                "{{sharedToken}}",
+                "accept"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "INV - Register invitee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"inviteeToken\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"fullName\": \"Invitee Test\", \"email\": \"{{inviteeEmail}}\", \"password\": \"Password123!\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UC20 - My invitations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const tokens = pm.response.json().map(i => i.token);",
+                  "pm.test(\"My invite is in my inbox\", () => pm.expect(tokens).to.include(pm.collectionVariables.get(\"personalToken\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{inviteeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/me/invitations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "invitations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UC19 - Accept personal invite",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{inviteeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/invitations/{{personalToken}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "invitations",
+                "{{personalToken}}",
+                "accept"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "UC2 - Log in",
       "event": [
         {
@@ -35,12 +1012,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/auth/login",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/auth/login",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "auth",
@@ -76,12 +1051,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/auth/login",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/auth/login",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "auth",
@@ -117,12 +1090,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/auth/register",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/auth/register",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "auth",
@@ -158,12 +1129,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/auth/register",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/auth/register",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "auth",
@@ -199,12 +1168,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/auth/register",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/auth/register",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "auth",
@@ -240,12 +1207,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups"
@@ -282,12 +1247,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups"
@@ -322,12 +1285,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -363,12 +1324,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -404,12 +1363,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/1",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/1",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -445,12 +1402,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/2",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/2",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -489,12 +1444,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups"
@@ -529,12 +1482,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -572,12 +1523,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups"
@@ -603,12 +1552,10 @@
         "method": "POST",
         "header": [],
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/start",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/start",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -646,12 +1593,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/members",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/members",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -688,12 +1633,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/members",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/members",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -730,12 +1673,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/members",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/members",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -773,12 +1714,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/members",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/members",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -806,12 +1745,10 @@
         "method": "DELETE",
         "header": [],
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/members/{{secondMemberId}}",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/members/{{secondMemberId}}",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -849,12 +1786,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/payout-order",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/payout-order",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -891,12 +1826,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/start",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/start",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -933,12 +1866,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/members",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/members",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -975,12 +1906,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/1/rounds",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/1/rounds",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -1014,12 +1943,10 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "https://localhost:7004/api/groups/1/rounds/current",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/1/rounds/current",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -1048,12 +1975,10 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "https://localhost:7004/api/groups/2/rounds/current",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/2/rounds/current",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -1092,12 +2017,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/{{groupId}}/rounds/current",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/{{groupId}}/rounds/current",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -1136,12 +2059,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1178,12 +2099,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1220,12 +2139,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1262,12 +2179,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/contributions/{{contributionId}}",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/contributions/{{contributionId}}",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "contributions",
@@ -1303,12 +2218,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/contributions/{{contributionId}}",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/contributions/{{contributionId}}",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "contributions",
@@ -1345,12 +2258,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1388,12 +2299,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1434,12 +2343,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/payout",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/payout",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1476,12 +2383,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{paidRoundId}}/payout",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{paidRoundId}}/payout",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1518,12 +2423,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{paidRoundId}}/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{paidRoundId}}/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1560,12 +2463,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1602,12 +2503,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1645,12 +2544,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/rounds/{{roundId}}/payout",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/rounds/{{roundId}}/payout",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "rounds",
@@ -1690,12 +2587,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/1/summary",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/1/summary",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -1732,12 +2627,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/groups/2/summary",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/groups/2/summary",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "groups",
@@ -1774,12 +2667,10 @@
           }
         },
         "url": {
-          "raw": "https://localhost:7004/api/me/contributions",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/me/contributions",
           "host": [
-            "localhost"
+            "{{baseUrl}}"
           ],
-          "port": "7004",
           "path": [
             "api",
             "me",
@@ -1831,6 +2722,50 @@
     },
     {
       "key": "paidRoundId",
+      "value": ""
+    },
+    {
+      "key": "futureDate",
+      "value": ""
+    },
+    {
+      "key": "inviteGroupId",
+      "value": ""
+    },
+    {
+      "key": "sharedToken",
+      "value": ""
+    },
+    {
+      "key": "sharedInviteId",
+      "value": ""
+    },
+    {
+      "key": "joinerEmail",
+      "value": ""
+    },
+    {
+      "key": "inviteeEmail",
+      "value": ""
+    },
+    {
+      "key": "personalToken",
+      "value": ""
+    },
+    {
+      "key": "strangerEmail",
+      "value": ""
+    },
+    {
+      "key": "inviteeToken",
+      "value": ""
+    },
+    {
+      "key": "joinerToken",
+      "value": ""
+    },
+    {
+      "key": "strangerToken",
       "value": ""
     }
   ]

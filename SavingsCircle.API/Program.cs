@@ -12,6 +12,7 @@ using SavingsCircle.API.Services;
 using SavingsCircle.API.Services.Interfaces;
 using SavingsCircle.API.Settings;
 using System.Text.Json.Serialization;
+using Scalar.AspNetCore;
 
 namespace SavingsCircle.API
 {
@@ -28,9 +29,12 @@ namespace SavingsCircle.API
                 .AddJsonOptions(options =>
                     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-            // connect EF Core to SQL Server using the connection string in appsettings.json
+            
+            // connect EF Core to SQL Server; retry if the database is waking up (Azure SQL free tier pauses)
             builder.Services.AddDbContext<SavingsCircleDbContext>(options =>
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+                options.UseSqlServer(
+                    builder.Configuration.GetConnectionString("DefaultConnection"),
+                    sql => sql.EnableRetryOnFailure()));
 
             // repositories: one per request, sharing the same DbContext
             builder.Services.AddScoped<IUserRepository, UserRepository>();
@@ -41,6 +45,7 @@ namespace SavingsCircle.API
             builder.Services.AddScoped<IRoundRepository, RoundRepository>();
             builder.Services.AddScoped<IContributionRepository, ContributionRepository>();
             builder.Services.AddScoped<IInvitationRepository, InvitationRepository>();
+            builder.Services.AddScoped<IInvitationService, InvitationService>();
 
             //one place that turns exceptions into status codes and JSON errors
             builder.Services.AddExceptionHandler<AppExceptionHandler>();
@@ -87,6 +92,13 @@ namespace SavingsCircle.API
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
+            // CORS: let the Blazor client (running on localhost) call this API from the browser
+            builder.Services.AddCors(options =>
+                options.AddPolicy("BlazorClient", policy => policy
+                    .SetIsOriginAllowed(origin => new Uri(origin).Host == "localhost")
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()));
+
             var app = builder.Build();
 
             app.UseExceptionHandler();
@@ -99,13 +111,18 @@ namespace SavingsCircle.API
                 DbSeeder.Seed(db);
             }
 
-            // Configure the HTTP request pipeline.
-            if (app.Environment.IsDevelopment())
-            {
-                app.MapOpenApi();
-            }
+            // API docs: the OpenAPI document + a Scalar page to browse and try the endpoints.
+            // Not limited to Development so it also works on Azure.
+            // Source: Scalar docs - https://guides.scalar.com/scalar/scalar-api-references/integrations/net-aspnet-core
+            app.MapOpenApi();
+            app.MapScalarApiReference(options => options.WithTitle("Savings Circle API"));
+
+            // Opening the base URL goes straight to the docs instead of a blank 404
+            app.MapGet("/", () => Results.Redirect("/scalar")).ExcludeFromDescription();
 
             app.UseHttpsRedirection();
+
+            app.UseCors("BlazorClient");
 
             app.UseAuthentication();
             app.UseAuthorization();

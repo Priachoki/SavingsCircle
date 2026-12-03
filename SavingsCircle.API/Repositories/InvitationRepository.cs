@@ -19,5 +19,18 @@ namespace SavingsCircle.API.Repositories
                     .ThenInclude(g => g.Memberships)
                 .FirstOrDefaultAsync(i => i.Token == token);
         }
+        public async Task<List<Invitation>> GetByGroupAsync(int groupId) =>
+    await _context.Invitations
+        .Where(i => i.GroupId == groupId)
+        .OrderByDescending(i => i.ExpiresAt)
+        .ToListAsync();
+
+        // Personal invites sent to this email, with the group so we can show its name
+        public async Task<List<Invitation>> GetForEmailAsync(string email) =>
+            await _context.Invitations
+                .Include(i => i.Group)
+                .Where(i => i.InvitedEmail == email)
+                .OrderBy(i => i.ExpiresAt)
+                .ToListAsync();
     }
 }
