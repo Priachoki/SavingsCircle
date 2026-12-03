@@ -12,6 +12,7 @@ using SavingsCircle.API.Services;
 using SavingsCircle.API.Services.Interfaces;
 using SavingsCircle.API.Settings;
 using System.Text.Json.Serialization;
+using Scalar.AspNetCore;
 
 namespace SavingsCircle.API
 {
@@ -103,11 +104,14 @@ namespace SavingsCircle.API
                 DbSeeder.Seed(db);
             }
 
-            // Configure the HTTP request pipeline.
-            if (app.Environment.IsDevelopment())
-            {
-                app.MapOpenApi();
-            }
+            // API docs: the OpenAPI document + a Scalar page to browse and try the endpoints.
+            // Not limited to Development so it also works on Azure.
+            // Source: Scalar docs - https://guides.scalar.com/scalar/scalar-api-references/integrations/net-aspnet-core
+            app.MapOpenApi();
+            app.MapScalarApiReference(options => options.WithTitle("Savings Circle API"));
+
+            // Opening the base URL goes straight to the docs instead of a blank 404
+            app.MapGet("/", () => Results.Redirect("/scalar")).ExcludeFromDescription();
 
             app.UseHttpsRedirection();
 
