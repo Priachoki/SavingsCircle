@@ -1,0 +1,60 @@
+﻿@page "/groups"
+@inject ApiClient Api
+@inject AuthState Auth
+
+<PageTitle>My groups - Savings Circle</PageTitle>
+
+<h1>My groups</h1>
+
+@if (!Auth.IsLoggedIn)
+{
+    <p>Please <a href="">log in</a> first.</p>
+}
+else if (error != null)
+{
+    <div class="alert alert-danger">@error</div>
+}
+else if (groups == null)
+{
+    <p>Loading...</p>
+}
+else if (groups.Count == 0)
+{
+    <p>You're not in any groups yet.</p>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var group in groups)
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@group.Name</h5>
+                        <p class="card-text">@Format.Money(group.ContributionAmount, group.Currency) · @group.Frequency.ToLower()</p>
+                        <span class="badge @Format.Badge(group.Status)">@group.Status</span>
+                        <a href="groups/@group.Id" class="stretched-link"></a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<GroupSummary>? groups;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Auth.IsLoggedIn) return;
+        try
+        {
+            groups = await Api.GetGroupsAsync();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+}

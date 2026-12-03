@@ -1,0 +1,75 @@
+﻿@page "/"
+@inject ApiClient Api
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<PageTitle>Log in - Savings Circle</PageTitle>
+
+<h1>Savings Circle</h1>
+<p>Log in to see your savings groups.</p>
+
+@if (Auth.IsLoggedIn)
+{
+    <div class="alert alert-success">
+        Logged in as <strong>@Auth.FullName</strong>.
+        <a href="groups">Go to my groups</a> ·
+        <button class="btn btn-link p-0 align-baseline" @onclick="Auth.LogOut">Log out</button>
+    </div>
+}
+else
+{
+    <EditForm Model="form" OnValidSubmit="LogIn" style="max-width: 360px">
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <InputText class="form-control" @bind-Value="form.Email" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Password</label>
+            <InputText type="password" class="form-control" @bind-Value="form.Password" />
+        </div>
+        @if (error != null)
+        {
+            <div class="alert alert-danger">@error</div>
+        }
+        <button class="btn btn-primary" disabled="@busy">@(busy ? "Logging in..." : "Log in")</button>
+    </EditForm>
+
+    <p class="text-muted mt-3">Sample users (password <code>Password123!</code>): amina@example.com (treasurer), wanjiru@example.com</p>
+}
+
+@code {
+    // Where to go after logging in, e.g. back to an invite link
+    [SupplyParameterFromQuery] public string? ReturnUrl { get; set; }
+
+    private readonly LoginForm form = new();
+    private string? error;
+    private bool busy;
+
+    private async Task LogIn()
+    {
+        busy = true;
+        error = null;
+        try
+        {
+            await Api.LoginAsync(form.Email, form.Password);
+
+            // Only allow going back to a page inside this app
+            var target = !string.IsNullOrEmpty(ReturnUrl) && !ReturnUrl.Contains("//") ? ReturnUrl : "groups";
+            Nav.NavigateTo(target);
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private class LoginForm
+    {
+        public string Email { get; set; } = "";
+        public string Password { get; set; } = "";
+    }
+}

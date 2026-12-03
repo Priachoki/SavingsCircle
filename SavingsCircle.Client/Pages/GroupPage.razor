@@ -1,0 +1,153 @@
+﻿@page "/groups/{GroupId:int}"
+@inject ApiClient Api
+@inject AuthState Auth
+
+<PageTitle>@(group?.Name ?? "Group") - Savings Circle</PageTitle>
+
+<p><a href="groups">&larr; My groups</a></p>
+
+@if (!Auth.IsLoggedIn)
+{
+    <p>Please <a href="">log in</a> first.</p>
+}
+else if (group == null)
+{
+    @if (error != null) { <div class="alert alert-danger">@error</div> } else { <p>Loading...</p> }
+}
+else
+{
+    <h1>@group.Name</h1>
+    <p class="text-muted">
+        @Format.Money(group.ContributionAmount, group.Currency) @group.Frequency.ToLower() ·
+        @group.Members.Count members ·
+        <span class="badge @Format.Badge(group.Status)">@group.Status</span>
+    </p>
+
+    @if (message != null) { <div class="alert alert-success">@message</div> }
+    @if (error != null) { <div class="alert alert-danger">@error</div> }
+
+    @if (round == null)
+    {
+        <div class="alert alert-info">
+            @(group.Status == "Completed"
+                ? "All rounds are finished - everyone has had their turn."
+                : "This group hasn't started yet.")
+        </div>
+    }
+    else
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h4 class="card-title">Round @round.RoundNumber</h4>
+                <p>
+                    <strong>@round.RecipientName</strong> receives @Format.Money(Pot, group.Currency) ·
+                    due @round.DueDate.ToString("d MMM yyyy") ·
+                    <span class="badge @Format.Badge(round.State)">@round.State</span>
+                </p>
+
+                <table class="table align-middle">
+                    <thead><tr><th>Member</th><th>Payment</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var member in round.Members)
+                        {
+                            <tr>
+                                <td>@member.FullName</td>
+                                <td>@(member.HasPaid ? "✅ Paid" : $"Owes {Format.Money(group.ContributionAmount, group.Currency)}")</td>
+                                <td class="text-end">
+                                    @if (!member.HasPaid && round.State == "Collecting")
+                                    {
+                                        <button class="btn btn-sm btn-outline-primary" disabled="@busy"
+                                                @onclick="() => RecordPayment(member)">Record payment</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <button class="btn btn-success" disabled="@(busy || round.State != "ReadyForPayout")" @onclick="PayOut">
+                    Pay out @Format.Money(Pot, group.Currency) to @round.RecipientName
+                </button>
+                @if (round.State == "Collecting")
+                {
+                    <p class="text-muted mt-2 mb-0">Payout unlocks when everyone has paid.</p>
+                }
+            </div>
+        </div>
+        <p class="text-muted small">Recording payments and paying out are treasurer actions - the API refuses them for anyone else.</p>
+    }
+}
+
+@code {
+    [Parameter] public int GroupId { get; set; }
+
+    private GroupDetail? group;
+    private RoundStatus? round;
+    private string? message;
+    private string? error;
+    private bool busy;
+
+    // The pot is everyone's contribution added together
+    private decimal Pot => group!.ContributionAmount * round!.Members.Count;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Auth.IsLoggedIn) await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            group = await Api.GetGroupAsync(GroupId);
+            round = await Api.GetCurrentRoundAsync(GroupId);
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task RecordPayment(PaymentStatus member)
+    {
+        busy = true;
+        message = error = null;
+        try
+        {
+            await Api.RecordPaymentAsync(round!.Id, member.MembershipId, group!.ContributionAmount);
+            message = $"Payment recorded for {member.FullName}.";
+            await Load();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task PayOut()
+    {
+        busy = true;
+        message = error = null;
+        try
+        {
+            var result = await Api.PayOutAsync(round!.Id);
+            var paid = $"{Format.Money(result.AmountPaidOut, group!.Currency)} paid out to {result.RecipientName}.";
+            message = result.NextRoundNumber is int next
+                ? $"{paid} Round {next} has started - {result.NextRecipientName} is next."
+                : $"{paid} That was the last round - the group is complete!";
+            await Load();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

@@ -92,6 +92,13 @@ namespace SavingsCircle.API
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
+            // CORS: let the Blazor client (running on localhost) call this API from the browser
+            builder.Services.AddCors(options =>
+                options.AddPolicy("BlazorClient", policy => policy
+                    .SetIsOriginAllowed(origin => new Uri(origin).Host == "localhost")
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()));
+
             var app = builder.Build();
 
             app.UseExceptionHandler();
@@ -114,6 +121,8 @@ namespace SavingsCircle.API
             app.MapGet("/", () => Results.Redirect("/scalar")).ExcludeFromDescription();
 
             app.UseHttpsRedirection();
+
+            app.UseCors("BlazorClient");
 
             app.UseAuthentication();
             app.UseAuthorization();

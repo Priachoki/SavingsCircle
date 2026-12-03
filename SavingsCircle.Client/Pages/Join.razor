@@ -1,0 +1,91 @@
+﻿@page "/join/{Token}"
+@inject ApiClient Api
+@inject AuthState Auth
+
+<PageTitle>Join a group - Savings Circle</PageTitle>
+
+@if (preview == null)
+{
+    @if (error != null) { <div class="alert alert-danger">@error</div> } else { <p>Loading invitation...</p> }
+}
+else
+{
+    <div class="card" style="max-width: 480px">
+        <div class="card-body">
+            <h3 class="card-title">You've been invited</h3>
+            <p>
+                Join <strong>@preview.GroupName</strong>:
+                @Format.Money(preview.ContributionAmount, preview.Currency) @preview.Frequency.ToLower(),
+                starting @preview.StartDate.ToString("d MMM yyyy").
+            </p>
+
+            @if (preview.IsPersonal)
+            {
+                <p class="text-muted small">This is a personal invitation - only the person it was sent to can use it.</p>
+            }
+
+            @if (joined != null)
+            {
+                <div class="alert alert-success">
+                    You're now a member of @joined.GroupName. <a href="groups/@joined.GroupId">Open the group</a>
+                </div>
+            }
+            else if (!preview.IsValid)
+            {
+                <div class="alert alert-warning">This invitation can't be used any more (expired, cancelled or used up).</div>
+            }
+            else if (!Auth.IsLoggedIn)
+            {
+                <a class="btn btn-primary" href="@LoginLink">Log in to join</a>
+            }
+            else
+            {
+                <button class="btn btn-primary" disabled="@busy" @onclick="JoinGroup">Join as @Auth.FullName</button>
+            }
+
+            @if (error != null) { <div class="alert alert-danger mt-3">@error</div> }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string Token { get; set; } = "";
+
+    private InvitationPreview? preview;
+    private JoinResult? joined;
+    private string? error;
+    private bool busy;
+
+    // After logging in, come back to this invite
+    private string LoginLink => $"/?returnUrl={Uri.EscapeDataString($"join/{Token}")}";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            preview = await Api.PreviewInvitationAsync(Token); // works without logging in
+        }
+        catch (ApiException ex)
+        {
+            error = ex.StatusCode == 404 ? "This invitation link doesn't exist." : ex.Message;
+        }
+    }
+
+    private async Task JoinGroup()
+    {
+        busy = true;
+        error = null;
+        try
+        {
+            joined = await Api.AcceptInvitationAsync(Token);
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message; // e.g. 403 someone else's invite, 409 already a member
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}
