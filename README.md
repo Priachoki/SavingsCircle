@@ -244,6 +244,23 @@ The `SavingsCircle.Tests` project tests the business rules with an in-memory dat
 
 Run them from **Test Explorer** → **Run All**, or with `dotnet test`.
 
+## Blazor client
+`SavingsCircle.Client` is a small **Blazor WebAssembly** app that uses the API, to show it working with a real client and not only Postman. It runs in the browser and only talks to the API over HTTP with the JWT token, so the client and the service stay separate.
+
+| Page | Address | What it does |
+|---|---|---|
+| Log in | `/` | Logs in and keeps the token in memory |
+| My groups | `/groups` | Shows the groups I belong to |
+| Group | `/groups/{id}` | The current round: who receives the pot, who has paid and who owes. The treasurer can record payments and pay out |
+| Join | `/join/{token}` | Opens an invitation link, shows the group, and joins it after logging in |
+
+All API calls go through one class, `ApiClient`, which adds the token and turns the API's ProblemDetails errors into readable messages.
+
+**How to run it:** set `ApiBaseUrl` in `SavingsCircle.Client/wwwroot/appsettings.json` (the Azure URL, or `https://localhost:7004/` for a local API), then run the Client project. The API allows the client through **CORS** (any `localhost` origin).
+
+Try an invitation: log out, open `/join/Xk9fQ2mLp7RtW4vB`, log in as `wanjiru@example.com` and press **Join**.
+
+
 ## Deployment (Azure)
 - **API:** Azure Container Apps (France Central), published from Visual Studio as a container through Azure Container Registry
 - **Database:** Azure SQL Database (free offer, serverless)
@@ -270,8 +287,11 @@ Problems I ran into and how I fixed them:
 | **Scalar API docs** | An interactive docs page generated from the code with OpenAPI, so it always matches the API. |
 | **ProblemDetails errors** | Every error has the same JSON shape (RFC 9457), with a title, status and a clear message. |
 | **Connection resiliency** | EF Core retries when the Azure database is waking up. |
+| **Blazor client** | A small web app that uses my API, so it can be tried with buttons and pages instead of Postman. |
 
 **Possible future improvements:** sending invitations by email (e.g. with SendGrid), a client app, and an EF Core concurrency token so two people can't use the last place on a link at exactly the same time.
+
+
 
 ## References
 - Microsoft Learn - Create web APIs with ASP.NET Core: https://learn.microsoft.com/aspnet/core/web-api/
