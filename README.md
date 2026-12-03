@@ -14,6 +14,7 @@ The Azure database is on the free tier and sleeps when it isn't used, so the fir
 - xUnit + EF Core InMemory for unit tests
 - Postman for use-case testing
 - Azure Container Apps + Azure SQL Database for deployment
+- Blazor WebAssembly for the client
 
 ## Design (Design-First)
 
@@ -154,6 +155,7 @@ Users and Groups are **many-to-many** through Memberships, which also stores the
 - One membership per user per group (unique UserId + GroupId)
 - One contribution per member per round (unique RoundId + MembershipId)
 - Round numbers are unique within a group.
+- Invitation tokens are unique
 
 ### Endpoints
 | Method | Route | Who | Use case |
@@ -249,10 +251,10 @@ Run them from **Test Explorer** → **Run All**, or with `dotnet test`.
 
 | Page | Address | What it does |
 |---|---|---|
-| Log in | `/` | Logs in and keeps the token in memory |
-| My groups | `/groups` | Shows the groups I belong to |
-| Group | `/groups/{id}` | The current round: who receives the pot, who has paid and who owes. The treasurer can record payments and pay out |
-| Join | `/join/{token}` | Opens an invitation link, shows the group, and joins it after logging in |
+| Log in | `/` | Log in, or create an account (UC1, UC2) |
+| My groups | `/groups` | My groups, a form to create a new group, and any personal invites waiting for me (UC3, UC4, UC20) |
+| Group | `/groups/{id}` | The current round: who receives the pot, who has paid and who owes. The treasurer can record payments and pay out. Before the group starts, the treasurer can add or remove members, create shared links or personal invites, revoke them, start the group, or delete it. Shows a summary once it has started (UC5, UC6, UC9–UC11, UC13–UC17) |
+| Join | `/join/{token}` | Opens an invitation link, shows the group, and joins it after logging in (UC18, UC19) |
 
 All API calls go through one class, `ApiClient`, which adds the token and turns the API's ProblemDetails errors into readable messages.
 
@@ -289,8 +291,7 @@ Problems I ran into and how I fixed them:
 | **Connection resiliency** | EF Core retries when the Azure database is waking up. |
 | **Blazor client** | A small web app that uses my API, so it can be tried with buttons and pages instead of Postman. |
 
-**Possible future improvements:** sending invitations by email (e.g. with SendGrid), a client app, and an EF Core concurrency token so two people can't use the last place on a link at exactly the same time.
-
+**Possible future improvements:** sending invitations by email (e.g. with SendGrid), editing the payout order and correcting payments in the client, and an EF Core concurrency token so two people can't use the last place on a link at exactly the same time.
 
 
 ## References
