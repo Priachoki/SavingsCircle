@@ -3,10 +3,10 @@
 @inject AuthState Auth
 @inject NavigationManager Nav
 
-<PageTitle>Log in - Savings Circle</PageTitle>
+<PageTitle>Savings Circle</PageTitle>
 
 <h1>Savings Circle</h1>
-<p>Log in to see your savings groups.</p>
+<p>A savings group where everyone pays in the same amount each round, and one member gets the pot each time.</p>
 
 @if (Auth.IsLoggedIn)
 {
@@ -16,16 +16,18 @@
         <button class="btn btn-link p-0 align-baseline" @onclick="Auth.LogOut">Log out</button>
     </div>
 }
-else
+else if (!registering)
 {
-    <EditForm Model="form" OnValidSubmit="LogIn" style="max-width: 360px">
+    @* ---------- Log in (UC2) ---------- *@
+    <h4>Log in</h4>
+    <EditForm Model="login" OnValidSubmit="LogIn" style="max-width: 360px">
         <div class="mb-3">
             <label class="form-label">Email</label>
-            <InputText class="form-control" @bind-Value="form.Email" />
+            <InputText class="form-control" @bind-Value="login.Email" />
         </div>
         <div class="mb-3">
             <label class="form-label">Password</label>
-            <InputText type="password" class="form-control" @bind-Value="form.Password" />
+            <InputText type="password" class="form-control" @bind-Value="login.Password" />
         </div>
         @if (error != null)
         {
@@ -34,24 +36,60 @@ else
         <button class="btn btn-primary" disabled="@busy">@(busy ? "Logging in..." : "Log in")</button>
     </EditForm>
 
-    <p class="text-muted mt-3">Sample users (password <code>Password123!</code>): amina@example.com (treasurer), wanjiru@example.com</p>
+    <p class="mt-3">No account? <button class="btn btn-link p-0 align-baseline" @onclick="ShowRegister">Create one</button></p>
+    <p class="text-muted small">Sample users (password <code>Password123!</code>): amina@example.com (treasurer), wanjiru@example.com</p>
+}
+else
+{
+    @* ---------- Create account (UC1) ---------- *@
+    <h4>Create an account</h4>
+    <EditForm Model="register" OnValidSubmit="Register" style="max-width: 360px">
+        <div class="mb-3">
+            <label class="form-label">Full name</label>
+            <InputText class="form-control" @bind-Value="register.FullName" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <InputText class="form-control" @bind-Value="register.Email" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Password</label>
+            <InputText type="password" class="form-control" @bind-Value="register.Password" />
+        </div>
+        @if (error != null)
+        {
+            <div class="alert alert-danger">@error</div>
+        }
+        <button class="btn btn-primary" disabled="@busy">@(busy ? "Creating..." : "Create account")</button>
+    </EditForm>
+
+    <p class="mt-3">Already have an account? <button class="btn btn-link p-0 align-baseline" @onclick="ShowLogin">Log in</button></p>
 }
 
 @code {
     // Where to go after logging in, e.g. back to an invite link
     [SupplyParameterFromQuery] public string? ReturnUrl { get; set; }
 
-    private readonly LoginForm form = new();
+    private readonly LoginForm login = new();
+    private readonly RegisterForm register = new();
+    private bool registering;
     private string? error;
     private bool busy;
 
-    private async Task LogIn()
+    private void ShowRegister() { registering = true; error = null; }
+    private void ShowLogin() { registering = false; error = null; }
+
+    private Task LogIn() => Run(() => Api.LoginAsync(login.Email, login.Password));
+
+    private Task Register() => Run(() => Api.RegisterAsync(register.FullName, register.Email, register.Password));
+
+    private async Task Run(Func<Task> action)
     {
         busy = true;
         error = null;
         try
         {
-            await Api.LoginAsync(form.Email, form.Password);
+            await action();
 
             // Only allow going back to a page inside this app
             var target = !string.IsNullOrEmpty(ReturnUrl) && !ReturnUrl.Contains("//") ? ReturnUrl : "groups";
@@ -69,6 +107,13 @@ else
 
     private class LoginForm
     {
+        public string Email { get; set; } = "";
+        public string Password { get; set; } = "";
+    }
+
+    private class RegisterForm
+    {
+        public string FullName { get; set; } = "";
         public string Email { get; set; } = "";
         public string Password { get; set; } = "";
     }

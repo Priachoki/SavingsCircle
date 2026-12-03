@@ -1,49 +1,122 @@
 ﻿@page "/groups"
 @inject ApiClient Api
 @inject AuthState Auth
+@inject NavigationManager Nav
 
 <PageTitle>My groups - Savings Circle</PageTitle>
 
-<h1>My groups</h1>
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="mb-0">My groups</h1>
+    @if (Auth.IsLoggedIn && !showForm)
+    {
+        <button class="btn btn-primary" @onclick="() => showForm = true">+ New group</button>
+    }
+</div>
 
 @if (!Auth.IsLoggedIn)
 {
     <p>Please <a href="">log in</a> first.</p>
 }
-else if (error != null)
-{
-    <div class="alert alert-danger">@error</div>
-}
-else if (groups == null)
-{
-    <p>Loading...</p>
-}
-else if (groups.Count == 0)
-{
-    <p>You're not in any groups yet.</p>
-}
 else
 {
-    <div class="row g-3">
-        @foreach (var group in groups)
-        {
-            <div class="col-md-4">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <h5 class="card-title">@group.Name</h5>
-                        <p class="card-text">@Format.Money(group.ContributionAmount, group.Currency) · @group.Frequency.ToLower()</p>
-                        <span class="badge @Format.Badge(group.Status)">@group.Status</span>
-                        <a href="groups/@group.Id" class="stretched-link"></a>
+    @* ---------- Personal invites waiting for me (UC20) ---------- *@
+    @if (myInvites is { Count: > 0 })
+    {
+        <div class="alert alert-info">
+            <strong>Invites for you</strong>
+            <ul class="mb-0 mt-2">
+                @foreach (var invite in myInvites)
+                {
+                    <li>
+                        @invite.GroupName (@Format.Money(invite.ContributionAmount, invite.Currency) @invite.Frequency.ToLower()) -
+                        <a href="join/@invite.Token">view and join</a>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+
+    @* ---------- New group (UC3) ---------- *@
+    @if (showForm)
+    {
+        <div class="card mb-4" style="max-width: 480px">
+            <div class="card-body">
+                <h5 class="card-title">New group</h5>
+                <p class="text-muted small">You'll be the treasurer of this group.</p>
+
+                <EditForm Model="form" OnValidSubmit="CreateGroup">
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <InputText class="form-control" @bind-Value="form.Name" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Amount each round (€)</label>
+                        <InputNumber class="form-control" @bind-Value="form.ContributionAmount" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">How often</label>
+                        <InputSelect class="form-select" @bind-Value="form.Frequency">
+                            <option value="Monthly">Monthly</option>
+                            <option value="Weekly">Weekly</option>
+                        </InputSelect>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Start date</label>
+                        <InputDate class="form-control" @bind-Value="form.StartDate" />
+                    </div>
+
+                    @if (formError != null) { <div class="alert alert-danger">@formError</div> }
+
+                    <button class="btn btn-primary" disabled="@busy">@(busy ? "Creating..." : "Create group")</button>
+                    <button type="button" class="btn btn-link" @onclick="() => showForm = false">Cancel</button>
+                </EditForm>
+            </div>
+        </div>
+    }
+
+    @* ---------- My groups (UC4) ---------- *@
+    @if (error != null)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+    else if (groups == null)
+    {
+        <p>Loading...</p>
+    }
+    else if (groups.Count == 0)
+    {
+        <p>You're not in any groups yet. Create one, or join with an invitation link.</p>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var group in groups)
+            {
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">@group.Name</h5>
+                            <p class="card-text">@Format.Money(group.ContributionAmount, group.Currency) · @group.Frequency.ToLower()</p>
+                            <span class="badge @Format.Badge(group.Status)">@group.Status</span>
+                            <a href="groups/@group.Id" class="stretched-link"></a>
+                        </div>
                     </div>
                 </div>
-            </div>
-        }
-    </div>
+            }
+        </div>
+    }
 }
 
 @code {
     private List<GroupSummary>? groups;
+    private List<MyInvitation>? myInvites;
     private string? error;
+
+    // New group form
+    private bool showForm;
+    private bool busy;
+    private string? formError;
+    private readonly NewGroupForm form = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -56,5 +129,41 @@ else
         {
             error = ex.Message;
         }
+
+        try
+        {
+            myInvites = await Api.GetMyInvitationsAsync();
+        }
+        catch (ApiException)
+        {
+            // not important enough to show an error
+        }
+    }
+
+    private async Task CreateGroup()
+    {
+        busy = true;
+        formError = null;
+        try
+        {
+            var created = await Api.CreateGroupAsync(form.Name, form.ContributionAmount, form.Frequency, form.StartDate);
+            Nav.NavigateTo($"groups/{created.Id}"); // open the new group
+        }
+        catch (ApiException ex)
+        {
+            formError = ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private class NewGroupForm
+    {
+        public string Name { get; set; } = "";
+        public decimal ContributionAmount { get; set; } = 20;
+        public string Frequency { get; set; } = "Monthly";
+        public DateOnly StartDate { get; set; } = DateOnly.FromDateTime(DateTime.Today.AddDays(7));
     }
 }
